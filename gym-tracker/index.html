@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GymTracker Pro</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- iOS / iPhone meta tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GymTracker" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#6c63ff" />
+
+  <!-- iOS icons -->
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Notification toast -->
+  <div id="toast" class="toast hidden"></div>
+  <!-- PR Banner -->
+  <div id="pr-banner" class="pr-banner hidden">
+    <span id="pr-banner-text"></span>
+    <button onclick="document.getElementById('pr-banner').classList.add('hidden')">✕</button>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">💪</span>
+        <span class="logo-text">GymTracker</span>
+      </div>
+      <ul class="nav-links">
+        <li><button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">🏠</span><span>Dashboard</span>
+        </button></li>
+        <li><button class="nav-btn" data-tab="log">
+          <span class="nav-icon">➕</span><span>Registrar</span>
+        </button></li>
+        <li><button class="nav-btn" data-tab="history">
+          <span class="nav-icon">📋</span><span>Historial</span>
+        </button></li>
+        <li><button class="nav-btn" data-tab="progress">
+          <span class="nav-icon">📈</span><span>Progreso</span>
+        </button></li>
+        <li><button class="nav-btn" data-tab="ai-coach">
+          <span class="nav-icon">🤖</span><span>IA Coach</span>
+        </button></li>
+        <li><button class="nav-btn" data-tab="settings">
+          <span class="nav-icon">⚙️</span><span>Ajustes</span>
+        </button></li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <span id="today-date" class="date-badge"></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">🏋️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-workouts">0</span>
+              <span class="stat-label">Entrenamientos</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-week-workouts">0</span>
+              <span class="stat-label">Esta semana</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-prs">0</span>
+              <span class="stat-label">Records personales</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-streak">0</span>
+              <span class="stat-label">Días racha</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <h2>Último entrenamiento</h2>
+            <div id="last-workout-summary">
+              <p class="empty-state">No hay entrenamientos aún. ¡Empieza registrando uno!</p>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Pesos recomendados</h2>
+            <div id="weight-recommendations">
+              <p class="empty-state">Los pesos recomendados aparecerán después de algunos entrenamientos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Records personales actuales</h2>
+          <div id="pr-table-container">
+            <p class="empty-state">Sin records aún. Registra tu primer entrenamiento.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOG WORKOUT -->
+      <section id="tab-log" class="tab-section">
+        <div class="page-header">
+          <h1>Registrar Entrenamiento</h1>
+        </div>
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fecha</label>
+              <input type="date" id="workout-date" />
+            </div>
+            <div class="form-group">
+              <label>Nombre del entrenamiento</label>
+              <input type="text" id="workout-name" placeholder="Ej: Push Day, Piernas, Full Body..." />
+            </div>
+          </div>
+
+          <div id="exercises-container">
+            <!-- Exercises added dynamically -->
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="add-exercise-btn">
+              + Agregar ejercicio
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Notas del entrenamiento</label>
+            <textarea id="workout-notes" placeholder="¿Cómo te sentiste? ¿Algo relevante?" rows="3"></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="save-workout-btn">
+              💾 Guardar entrenamiento
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="tab-history" class="tab-section">
+        <div class="page-header">
+          <h1>Historial</h1>
+          <input type="text" id="history-search" placeholder="Buscar ejercicio o entrenamiento..." class="search-input" />
+        </div>
+        <div id="history-list">
+          <p class="empty-state">No hay entrenamientos guardados aún.</p>
+        </div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section id="tab-progress" class="tab-section">
+        <div class="page-header">
+          <h1>Progreso</h1>
+        </div>
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Selecciona ejercicio</label>
+              <select id="progress-exercise-select">
+                <option value="">-- Elige un ejercicio --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Métrica</label>
+              <select id="progress-metric-select">
+                <option value="max_weight">Peso máximo</option>
+                <option value="total_volume">Volumen total (kg×reps)</option>
+                <option value="estimated_1rm">1RM estimado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <canvas id="progress-chart" height="120"></canvas>
+        </div>
+        <div class="card" id="progress-stats-card">
+          <h2>Estadísticas del ejercicio</h2>
+          <div id="exercise-stats"></div>
+        </div>
+      </section>
+
+      <!-- AI COACH -->
+      <section id="tab-ai-coach" class="tab-section">
+        <div class="page-header">
+          <h1>IA Coach</h1>
+        </div>
+        <div class="card ai-intro">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <h2>Tu coach personal de IA</h2>
+            <p>Analiza tu progreso semanal y te da feedback personalizado basado en tus entrenamientos.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Análisis semanal</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Semana a analizar</label>
+              <select id="week-select">
+                <option value="current">Esta semana</option>
+                <option value="last">Semana pasada</option>
+                <option value="last2">Hace 2 semanas</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end">
+              <button class="btn btn-primary" id="get-feedback-btn">
+                🤖 Obtener análisis IA
+              </button>
+            </div>
+          </div>
+          <div id="ai-feedback-output" class="ai-output hidden">
+            <div class="ai-thinking hidden" id="ai-thinking">
+              <div class="spinner"></div>
+              <span>Analizando tu progreso...</span>
+            </div>
+            <div id="ai-feedback-content"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Historial de análisis</h2>
+          <div id="ai-history-list">
+            <p class="empty-state">No hay análisis guardados aún.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-section">
+        <div class="page-header">
+          <h1>Ajustes</h1>
+        </div>
+        <div class="card">
+          <h2>API de Claude (Anthropic)</h2>
+          <p class="hint">Necesitas una API key de <strong>Anthropic</strong> para usar el coach de IA. Se guarda solo en tu navegador.</p>
+          <div class="form-group">
+            <label>API Key</label>
+            <div class="input-group">
+              <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+              <button class="btn btn-secondary" id="toggle-api-key">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Modelo</label>
+            <select id="model-select">
+              <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (rápido y económico)</option>
+              <option value="claude-sonnet-4-6" selected>Claude Sonnet 4.6 (recomendado)</option>
+              <option value="claude-opus-4-6">Claude Opus 4.6 (más potente)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="save-settings-btn">💾 Guardar ajustes</button>
+        </div>
+
+        <div class="card">
+          <h2>Progresión de pesos</h2>
+          <p class="hint">Configura cuánto subir de peso cuando completes todos los sets correctamente.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Incremento ejercicios de empuje/jalón (kg)</label>
+              <input type="number" id="upper-increment" value="2.5" step="0.5" min="0.5" />
+            </div>
+            <div class="form-group">
+              <label>Incremento ejercicios de pierna (kg)</label>
+              <input type="number" id="lower-increment" value="5" step="1" min="1" />
+            </div>
+          </div>
+          <button class="btn btn-primary" id="save-increments-btn">💾 Guardar incrementos</button>
+        </div>
+
+        <div class="card danger-zone">
+          <h2>Zona de peligro</h2>
+          <button class="btn btn-danger" id="clear-data-btn">🗑 Borrar todos los datos</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Exercise Template (hidden) -->
+  <template id="exercise-template">
+    <div class="exercise-block" data-exercise-id="">
+      <div class="exercise-header">
+        <div class="form-group flex-1">
+          <input type="text" class="exercise-name-input" placeholder="Nombre del ejercicio (ej: Press Banca)" />
+        </div>
+        <button class="btn btn-icon remove-exercise-btn" title="Eliminar ejercicio">✕</button>
+      </div>
+      <div class="exercise-hint hidden"></div>
+      <div class="sets-container">
+        <div class="sets-header">
+          <span>Set</span><span>Peso (kg)</span><span>Reps</span><span></span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-secondary add-set-btn">+ Agregar set</button>
+    </div>
+  </template>
+
+  <!-- Set Template (hidden) -->
+  <template id="set-template">
+    <div class="set-row">
+      <span class="set-number"></span>
+      <input type="number" class="set-weight" placeholder="0" min="0" step="0.5" />
+      <input type="number" class="set-reps" placeholder="0" min="1" step="1" />
+      <button class="btn btn-icon remove-set-btn" title="Eliminar set">✕</button>
+    </div>
+  </template>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Registro del Service Worker (PWA / offline) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      // Usa ruta relativa para funcionar tanto en localhost como en Netlify
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          console.log('Service Worker registrado:', reg.scope);
+          // Cuando hay update disponible, muestra aviso
+          reg.addEventListener('updatefound', () => {
+            const newSW = reg.installing;
+            newSW.addEventListener('statechange', () => {
+              if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                const toast = document.getElementById('toast');
+                if (toast) {
+                  toast.textContent = '🔄 Nueva versión disponible. Recarga para actualizar.';
+                  toast.className = 'toast info';
+                }
+              }
+            });
+          });
+        })
+        .catch(err => console.warn('SW no disponible:', err));
+    }
+  </script>
+</body>
+</html>
